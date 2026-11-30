@@ -107,7 +107,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       db_test:
-        image: postgis/postgis:15-3.3
+        image: docker.arvancloud.ir/postgis/postgis:15-3.3
         env:
           POSTGRES_USER: bondi_admin
           POSTGRES_PASSWORD: WqPEfyoNesuS5xky
@@ -165,7 +165,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       db_test:
-        image: postgis/postgis:15-3.3
+        image: docker.arvancloud.ir/postgis/postgis:15-3.3
         env:
           POSTGRES_USER: bondi_admin
           POSTGRES_PASSWORD: WqPEfyoNesuS5xky
@@ -179,7 +179,7 @@ jobs:
           --health-retries 10
 
       redis_test:
-        image: redis:7-alpine
+        image: docker.arvancloud.ir/library/redis:7-alpine
         ports:
           - 6380:6379
         options: >-
@@ -192,17 +192,11 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
       - name: Start MinIO
         run: |
           # MinIO's official images are no longer publicly pullable (Docker Hub
           # and quay.io both return 401 since the 2025 licensing change), so we
-          # use pinned copies mirrored to Docker Hub under ehsanpc/. Real MinIO
+          # use pinned copies mirrored under ehsanpc/. Real MinIO
           # is required (not an S3 mock) because the photo tests assert bucket
           # policy: public-read on photos-public-test, denied on photos-private-test.
           docker run -d \
@@ -210,12 +204,12 @@ jobs:
             -p 9090:9000 \
             -e MINIO_ROOT_USER=bondi_minio \
             -e MINIO_ROOT_PASSWORD=rKpgfRsEqw9yqavC \
-            ehsanpc/bondi-minio:RELEASE.2025-09-07T16-13-09Z server /data --console-address ":9091"
+            docker.arvancloud.ir/ehsanpc/bondi-minio:RELEASE.2025-09-07T16-13-09Z server /data --console-address ":9091"
           sleep 5
           docker run --rm \
             --network host \
             --entrypoint sh \
-            ehsanpc/bondi-minio-mc:RELEASE.2025-09-07T16-13-09Z -c "
+            docker.arvancloud.ir/ehsanpc/bondi-minio-mc:RELEASE.2025-09-07T16-13-09Z -c "
               mc alias set local http://localhost:9090 bondi_minio rKpgfRsEqw9yqavC &&
               mc mb --ignore-existing local/photos-public-test &&
               mc mb --ignore-existing local/photos-private-test &&
@@ -254,7 +248,7 @@ jobs:
           username: ${{ secrets.VPS_USERNAME }}
           password: ${{ secrets.VPS_PASSWORD }}
           command_timeout: 45m
-          envs: DOCKERHUB_USERNAME,DOCKERHUB_TOKEN,FCM_SERVICE_ACCOUNT_JSON,BUGSINK_SECRET_KEY,BUGSINK_BASE_URL,BUGSINK_ALLOWED_HOSTS,BUGSINK_BEHIND_HTTPS_PROXY,BUGSINK_SUPERUSER,BUGSINK_DSN
+          envs: FCM_SERVICE_ACCOUNT_JSON,BUGSINK_SECRET_KEY,BUGSINK_BASE_URL,BUGSINK_ALLOWED_HOSTS,BUGSINK_BEHIND_HTTPS_PROXY,BUGSINK_SUPERUSER,BUGSINK_DSN
           script: |
             cd /opt/demo-bondi
 
@@ -316,8 +310,6 @@ jobs:
 
             bash scripts/deploy.sh
         env:
-          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
           FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
           BUGSINK_SECRET_KEY: ${{ secrets.BUGSINK_SECRET_KEY }}
           BUGSINK_BASE_URL: ${{ secrets.BUGSINK_BASE_URL }}

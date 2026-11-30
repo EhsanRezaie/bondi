@@ -144,6 +144,12 @@ openssl rand -hex 32    # BUGSINK_SECRET_KEY
 cp .env.example .env && nano .env
 ```
 
+Keep `.env` out of Git and restrict its file permissions (for example,
+`chmod 600 .env`). Compose substitutes these values into container environment
+variables; they are not hidden from users with access to the Docker daemon or
+`docker inspect`. Restrict Docker access to trusted administrators and use
+unique production secrets, never the fixed test credentials in test config.
+
 Set **at minimum** these values (📌 = must change):
 
 ```env
@@ -218,6 +224,16 @@ ssh deploy@1.2.3.4 "chmod 600 /opt/demo-bondi/firebase-service-account.json"
 ---
 
 ## 4. First boot 🚀 (full stack — not app-only)
+
+### 4.0 Container image registry
+
+The Compose files, CI workflow, and Python base image use Arvan Cloud's Docker
+registry host (`docker.arvancloud.ir`) for nginx, PostGIS, PgBouncer, Redis,
+Python, the custom MinIO images, and Bugsink. Registry manifests were verified
+from the deployment host; MinIO layer downloads previously returned a transient
+502 and should be confirmed during deployment. Python package installation
+continues to use the normal package index; an Arvan PyPI endpoint has not been
+verified.
 
 > **Good news 🙂** `deploy.sh` now runs full `docker compose up -d` (not
 > `--no-deps app`), so it **creates** brand-new services (`pgbouncer`,
@@ -882,8 +898,7 @@ ufw status verbose
 - `deploy` (needs both): ssh-action → `scripts/deploy.sh`
 
 Required GitHub secrets:
-`VPS_HOST`, `VPS_USERNAME`, `VPS_PASSWORD`, `DOCKERHUB_USERNAME`,
-`DOCKERHUB_TOKEN`, `FCM_SERVICE_ACCOUNT_JSON`.
+`VPS_HOST`, `VPS_USERNAME`, `VPS_PASSWORD`, `FCM_SERVICE_ACCOUNT_JSON`.
 
 ---
 

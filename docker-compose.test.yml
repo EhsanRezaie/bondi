@@ -1,6 +1,6 @@
 services:
   db_test:
-    image: postgis/postgis:15-3.3
+    image: docker.arvancloud.ir/postgis/postgis:15-3.3
     container_name: bondi_db_test
     # /dev/shm: parallel query DSM lives here; 64MB Docker default caused
     # DiskFullError 500s in load tests (search scenario).
@@ -20,7 +20,7 @@ services:
       retries: 5
 
   redis_test:
-    image: redis:7-alpine
+    image: docker.arvancloud.ir/library/redis:7-alpine
     container_name: bondi_redis_test
     command: redis-server --requirepass pUIv6vZrFiljc3Pp
     ports:
@@ -32,9 +32,9 @@ services:
       retries: 5
 
   minio-test:
-    # Pinned copy of the official MinIO image mirrored to Docker Hub under
+    # Pinned copy of the official MinIO image mirrored under
     # ehsanpc/ — MinIO's own images are no longer publicly pullable.
-    image: ehsanpc/bondi-minio:RELEASE.2025-09-07T16-13-09Z
+    image: docker.arvancloud.ir/ehsanpc/bondi-minio:RELEASE.2025-09-07T16-13-09Z
     container_name: bondi_minio_test
     command: server /data --console-address ":9091"
     environment:
@@ -56,7 +56,7 @@ services:
   # Re-running is safe (mc mb --ignore-existing, mc anonymous set are
   # both idempotent).
   minio-test-init:
-    image: ehsanpc/bondi-minio-mc:RELEASE.2025-09-07T16-13-09Z
+    image: docker.arvancloud.ir/ehsanpc/bondi-minio-mc:RELEASE.2025-09-07T16-13-09Z
     container_name: bondi_minio_test_init
     depends_on:
       minio-test:
@@ -71,7 +71,7 @@ services:
       "
 
   bugsink-test-db-init:
-    image: postgis/postgis:15-3.3
+    image: docker.arvancloud.ir/postgis/postgis:15-3.3
     container_name: bondi_bugsink_test_db_init
     entrypoint: >
       /bin/sh -c "
@@ -83,7 +83,7 @@ services:
         condition: service_healthy
 
   bugsink-test:
-    image: bugsink/bugsink:2.6.1
+    image: docker.arvancloud.ir/bugsink/bugsink:2.6.1
     container_name: bondi_bugsink_test
     ports:
       - "8081:8000"
