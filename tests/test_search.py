@@ -595,6 +595,31 @@ class TestSearch:
         user_ids = [u["id"] for u in data["users"]]
         assert female_id in user_ids
 
+    async def test_search_languages_filter_is_case_insensitive(
+        self, client: AsyncClient, mock_verification_code
+    ):
+        """Profile language values and filter values match regardless of case."""
+        male_headers, _ = await register_and_get_headers(
+            client, VALID_EMAIL_MALE, COMPLETE_PROFILE_PAYLOAD_MALE, mock_verification_code
+        )
+        female_headers, female_id = await register_and_get_headers(
+            client, VALID_EMAIL_FEMALE, COMPLETE_PROFILE_PAYLOAD_FEMALE, mock_verification_code
+        )
+        update = await client.put(
+            "/api/v1/users/me",
+            json={"languages": ["Persian", "English"]},
+            headers=female_headers,
+        )
+        assert update.status_code == 200
+
+        response = await client.get(
+            SEARCH_URL,
+            params={"languages": "PERSIAN"},
+            headers=male_headers,
+        )
+        assert response.status_code == 200
+        assert female_id in [user["id"] for user in response.json()["users"]]
+
     async def test_search_languages_multiple_filter(
         self, client: AsyncClient, mock_verification_code
     ):

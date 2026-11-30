@@ -204,8 +204,18 @@ async def search_users(
 
     if languages:
         lang_list = [lang.strip() for lang in languages.split(",") if lang.strip()]
-        if lang_list:
-            query = query.where(UserProfile.languages.cast(JSONB).contains(lang_list))
+        for index, language in enumerate(lang_list):
+            profile_languages = (
+                func.jsonb_array_elements_text(UserProfile.languages.cast(JSONB))
+                .table_valued("value")
+                .alias(f"profile_languages_{index}")
+            )
+            query = query.where(
+                select(1)
+                .select_from(profile_languages)
+                .where(func.lower(profile_languages.c.value) == language.lower())
+                .exists()
+            )
 
     if interests:
         interest_list = [i.strip() for i in interests.split(",") if i.strip()]
