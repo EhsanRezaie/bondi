@@ -1547,7 +1547,7 @@ context.configure(
 - [ ] P6-4 Configure `.env` on server (copy `.env.example`, set **real** production secrets — see P0-8)
 - [ ] P6-5 Run initial deploy: `bash scripts/deploy.sh`
 - [ ] P6-6 Set up firewall: `sudo bash scripts/firewall.sh`
-- [ ] P6-7 Add GitHub Secrets for auto-deploy (`VPS_HOST`, `VPS_USERNAME`, `VPS_PASSWORD`, `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`)
+- [ ] P6-7 Add GitHub Secrets for auto-deploy (`VPS_HOST`, `VPS_USERNAME`, `VPS_PASSWORD`)
 
 > The CI pipeline is `.github/workflows/deploy.yml` — it runs `pytest tests/` then SSH-deploys via `scripts/deploy.sh`. Note: CI installs deps with `pip install -r requirements.txt` (no lockfile) and runs tests against ephemeral GitHub services; it does **not** run migrations (it builds tables from models) — see P4-5.
 
@@ -1637,7 +1637,6 @@ touch them.
 *Generated 2026-08-02 from a full backend codebase audit. Items tagged `NEW` were not
 present in any prior doc. Update `[ ]` → `[x]` as you ship; add new findings at the
 bottom of the relevant section.*
-
 
 
 
