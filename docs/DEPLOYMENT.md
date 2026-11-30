@@ -231,9 +231,11 @@ The Compose files, CI workflow, and Python base image use Arvan Cloud's Docker
 registry host (`docker.arvancloud.ir`) for nginx, PostGIS, PgBouncer, Redis,
 Python, the custom MinIO images, and Bugsink. Registry manifests were verified
 from the deployment host; MinIO layer downloads previously returned a transient
-502 and should be confirmed during deployment. Python package installation
-continues to use the normal package index; an Arvan PyPI endpoint has not been
-verified.
+502 and should be confirmed during deployment. The Python dependency image
+installs packages from Alibaba Cloud's Aliyun PyPI mirror
+(`https://mirrors.aliyun.com/pypi/simple/`); package pages and a wheel URL were
+verified from the deployment host. Override the Docker build argument
+`PYPI_INDEX_URL` if another reachable index is needed.
 
 > **Good news 🙂** `deploy.sh` now runs full `docker compose up -d` (not
 > `--no-deps app`), so it **creates** brand-new services (`pgbouncer`,

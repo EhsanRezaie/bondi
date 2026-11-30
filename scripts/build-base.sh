@@ -20,7 +20,9 @@ if docker image inspect "$HASH_TAG" >/dev/null 2>&1; then
     echo ">>> Base image up to date ($HASH_TAG) — skipping dependency install"
 else
     echo ">>> uv.lock changed — building base image ($HASH_TAG)..."
-    DOCKER_BUILDKIT=1 docker build -f Dockerfile.base -t "$HASH_TAG" .
+    DOCKER_BUILDKIT=1 docker build \
+        --build-arg "PYPI_INDEX_URL=${PYPI_INDEX_URL:-https://mirrors.aliyun.com/pypi/simple/}" \
+        -f Dockerfile.base -t "$HASH_TAG" .
 fi
 
 docker tag "$HASH_TAG" bondi-base:latest
